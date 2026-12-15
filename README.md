@@ -57,7 +57,7 @@ compiler/
   install/bin/upcc         (generated) the UPC compiler driver
   logs/                    (generated) configure/build logs
 examples/
-  common.mk, Makefile, README.md, 1/ … 5/
+  Makefile, README.md, 1/ … 5/   (each n/ has its own standalone Makefile)
 ```
 
 Everything marked *(generated)* is in `.gitignore` and is re-created by the build scripts.

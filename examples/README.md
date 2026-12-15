@@ -32,7 +32,7 @@ make clean
 
 ## Make variables
 
-These variables are defined in `common.mk`. Set them on the command line or in the environment:
+Each `examples/<n>/Makefile` is standalone: it includes no other file. It defines these variables. Set them on the command line or in the environment:
 
 | variable | default | meaning |
 |---|---|---|
@@ -43,7 +43,7 @@ These variables are defined in `common.mk`. Set them on the command line or in t
 | `UPCFLAGS` | `-O` | extra `upcc` flags (e.g. `-g`, or `-pthreads=4` for examples 1, 2 and 5; see below) |
 | `RUNFLAGS` | `-q` | extra `upcrun` flags (`-q` hides the startup banner) |
 
-All paths are relative to `common.mk`, so `make -C examples/3` works from any directory.
+All paths are relative to the example's own Makefile, so `make` works inside `examples/3`, and `make -C examples/3` works from any directory. `examples/Makefile` only loops over the numbered directories.
 
 ## Known limitation
 

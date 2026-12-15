@@ -1,0 +1,6 @@
+thread 2 received broadcast value 42
+counter = 4000 (expected 4000)
+thread 0 received broadcast value 42
+reduce sum = 20210 (expected 20210)
+thread 1 received broadcast value 42
+thread 3 received broadcast value 42

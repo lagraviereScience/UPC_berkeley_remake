@@ -1,0 +1,3 @@
+cells = 1024, threads = 4, steps = 500
+total heat = 16.000000 (initial 16.000000)
+peak = 0.386919 at cell 511 (owned by thread 1)

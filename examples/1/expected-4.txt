@@ -1,0 +1,5 @@
+Hello from UPC thread 0 of 4
+Hello from UPC thread 1 of 4
+Hello from UPC thread 2 of 4
+Hello from UPC thread 3 of 4
+All 4 threads reached the barrier

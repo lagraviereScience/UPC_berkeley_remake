@@ -1,0 +1,34 @@
+# --- extracted upstream sources (re-created from the tarballs by build.sh) ---
+/translator/berkeley_upc_translator-2.28.4/
+/compiler/berkeley_upc-2022.10.0/
+
+# --- build / install trees ---
+/translator/install/
+/compiler/build/
+/compiler/install/
+
+# --- logs ---
+/translator/logs/
+/compiler/logs/
+/logs/
+*.log
+
+# --- graphify outputs (graph.json is ~60 MB; the report is kept in docs/) ---
+graphify-out/
+
+# --- example build products ---
+/examples/1/hello
+/examples/2/shared_data
+/examples/3/sync_collectives
+/examples/4/vector_ops
+/examples/5/heat_stencil
+/examples/*/output-*.txt
+/examples/*/*_pthread-link/
+
+# --- generic objects / temporaries ---
+*.o
+*.a
+*.so
+*.trans.c
+*~
+__pycache__/

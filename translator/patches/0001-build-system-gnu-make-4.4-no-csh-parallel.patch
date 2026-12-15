@@ -1,0 +1,297 @@
+diff --git a/Makefile b/Makefile
+index 789c2d8..a8bcf4d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,6 +1,9 @@
+ # C and C++ compilers to use for building the translator
+-CC = gcc
+-CXX = g++
++# UPC_berkeley_remake: the sources are written in GNU C89 and C++98 (see the
++# README); select those dialects explicitly, because GCC >= 11 defaults to
++# C17/C++17, where this code is invalid (e.g. "register", implicit int).
++CC = gcc -std=gnu89
++CXX = g++ -std=gnu++98
+ 
+ # Default location for installation
+ PREFIX = /usr/local/bupc_translator
+diff --git a/open64/osprey1.0/be/be/Makefile.gbase b/open64/osprey1.0/be/be/Makefile.gbase
+index 28c96d6..8a152e9 100644
+--- a/open64/osprey1.0/be/be/Makefile.gbase
++++ b/open64/osprey1.0/be/be/Makefile.gbase
+@@ -681,7 +681,7 @@ ifeq ($(BUILD_COMPILER), GNU)
+ #Most of the files are using old C++ headers, and we do not warn about them for now
+ #In the future we may want to change them to the new standard c++ headers
+ #This is applied to all makefiles in the backend
+-CXXFLAGS += -Wno-deprecated
++# UPC_berkeley_remake: -Wno-deprecated removed; the sources build cleanly without it.
+ endif
+ 
+ ifeq ($(BUILD_OS), SOLARIS) 
+@@ -767,9 +767,9 @@ endif
+ #  Special case rules for files that want to be individualistic
+ #----------------------------------------------------------------------
+ preg_list.cxx : preg_list.h
+-preg_list.h : $(COMMON_UTIL_DIR)/gen_x_list.csh     	\
+-$(BE_COM_DIR)/gen_preg_list.csh
+-	csh -f	$(BE_COM_DIR)/gen_preg_list.csh $(COMMON_UTIL_DIR)
++preg_list.h : $(COMMON_UTIL_DIR)/gen_x_list.sh     	\
++$(BE_COM_DIR)/gen_preg_list.sh
++	sh $(BE_COM_DIR)/gen_preg_list.sh $(COMMON_UTIL_DIR)
+ 
+ # here's the target that gets made recursively
+ derived_files : $(DERIVED_SRCS) $(DERIVED_INCS)
+diff --git a/open64/osprey1.0/be/com/gen_preg_list.sh b/open64/osprey1.0/be/com/gen_preg_list.sh
+new file mode 100755
+index 0000000..09c8860
+--- /dev/null
++++ b/open64/osprey1.0/be/com/gen_preg_list.sh
+@@ -0,0 +1,4 @@
++#!/bin/sh
++# POSIX sh port of gen_preg_list.csh (UPC_berkeley_remake).
++# Usage: gen_preg_list.sh <dir containing gen_x_list.sh>
++exec sh "$1/gen_x_list.sh" 'PREG_NUM' 'PREG' 'defs.h' 'errors.h' 'mempool.h' 'preg_list.h'
+diff --git a/open64/osprey1.0/be/lno/Makefile.gbase b/open64/osprey1.0/be/lno/Makefile.gbase
+index 4866289..333e0f4 100644
+--- a/open64/osprey1.0/be/lno/Makefile.gbase
++++ b/open64/osprey1.0/be/lno/Makefile.gbase
+@@ -568,7 +568,7 @@ CXXFLAGS += -D_LINUX_LINUX
+ endif
+ 
+ ifeq ($(BUILD_COMPILER), GNU)
+-CXXFLAGS += -Wno-deprecated
++# UPC_berkeley_remake: -Wno-deprecated removed; the sources build cleanly without it.
+ endif
+ 
+ ifeq ($(BUILD_OS), SOLARIS) 
+diff --git a/open64/osprey1.0/be/opt/Makefile.gbase b/open64/osprey1.0/be/opt/Makefile.gbase
+index e837213..fb5f049 100644
+--- a/open64/osprey1.0/be/opt/Makefile.gbase
++++ b/open64/osprey1.0/be/opt/Makefile.gbase
+@@ -502,7 +502,7 @@ CXXFLAGS += -D_LINUX_LINUX
+ endif
+ 
+ ifeq ($(BUILD_COMPILER), GNU)
+-CXXFLAGS += -Wno-deprecated
++# UPC_berkeley_remake: -Wno-deprecated removed; the sources build cleanly without it.
+ endif
+ 
+ ifeq ($(BUILD_OS), SOLARIS) 
+diff --git a/open64/osprey1.0/be/whirl2c/Makefile.gbase b/open64/osprey1.0/be/whirl2c/Makefile.gbase
+index 7be6473..52eea3a 100644
+--- a/open64/osprey1.0/be/whirl2c/Makefile.gbase
++++ b/open64/osprey1.0/be/whirl2c/Makefile.gbase
+@@ -390,7 +390,7 @@ LD_QUICKSTART_INFO=
+ endif
+ 
+ ifeq ($(BUILD_COMPILER), GNU)
+-CXXFLAGS += -Wno-deprecated
++# UPC_berkeley_remake: -Wno-deprecated removed; the sources build cleanly without it.
+ endif
+ 
+ ifeq ($(BUILD_OS), SOLARIS) 
+diff --git a/open64/osprey1.0/common/targ_info/Makefile.gbase b/open64/osprey1.0/common/targ_info/Makefile.gbase
+index 3d28991..792d8d3 100644
+--- a/open64/osprey1.0/common/targ_info/Makefile.gbase
++++ b/open64/osprey1.0/common/targ_info/Makefile.gbase
+@@ -788,12 +788,11 @@ pentium_si.o: pentium_si.cxx targ_isa_subset.h topcode.h si_gen.h
+ 	$(CXX) $(CXXFLAGS) -c $(TARGINFO_PROC_DIR)/pentium_si.cxx
+ endif
+ 
+-ifeq ($(BUILD_OS), OSX)
+-libtarginfo.a: $(foreach obj,$(LIBTARGINFO_OBJS),libtarginfo.a($(obj)))
+-	       ranlib libtarginfo.a
+-else
+-libtarginfo.a: $(foreach obj,$(LIBTARGINFO_OBJS),libtarginfo.a($(obj)))
+-endif
++# UPC_berkeley_remake: archive in one step (archive-member rules race under -jN).
++libtarginfo.a: $(LIBTARGINFO_OBJS)
++	rm -f libtarginfo.a
++	$(AR) rc libtarginfo.a $(LIBTARGINFO_OBJS)
++	ranlib libtarginfo.a
+ 
+ ifeq ($(BUILD_COMPILER), EDG)
+ $(EXPORT_FILE): $(TARG_INFO_EXPORTED)
+diff --git a/open64/osprey1.0/common/util/gen_x_list.sh b/open64/osprey1.0/common/util/gen_x_list.sh
+new file mode 100755
+index 0000000..857db5b
+--- /dev/null
++++ b/open64/osprey1.0/common/util/gen_x_list.sh
+@@ -0,0 +1,57 @@
++#!/bin/sh
++# POSIX sh port of gen_x_list.csh (UPC_berkeley_remake: removes the csh
++# build dependency). Usage: gen_x_list.sh BASE_TYPE PREFIX include...
++# Generates <prefix>_list.h and <prefix>_list.cxx in the current directory.
++BASE_TYPE="$1"; shift
++PREFIX="$1"; shift
++rev='$Revision: 1.1 $'
++L_PREFIX=`echo "$PREFIX" | tr '[A-Z]' '[a-z]'`
++H_RCS_ID="${L_PREFIX}_list_rcs_id"
++TYPE="${PREFIX}_LIST"
++FIRST="${PREFIX}_LIST_first"
++REST="${PREFIX}_LIST_rest"
++PUSH="${PREFIX}_LIST_Push"
++DELETE="${PREFIX}_LIST_Delete"
++DELETE_IF="${PREFIX}_LIST_Delete_If"
++H_FILE="${L_PREFIX}_list.h"
++C_FILE="${L_PREFIX}_list.cxx"
++{
++  echo "/* Constructed by gen_x_list $rev"
++  echo " */"
++  echo "#ifndef ${L_PREFIX}_list_included"
++  echo "#define ${L_PREFIX}_list_included"
++  for INCLUDE in "$@"; do echo "#include \"$INCLUDE\""; done
++  echo "#define _X_LIST_TYPE_ $TYPE"
++  echo "#define _X_LIST_TAG_ $TYPE"
++  echo "#define _X_BASE_TYPE_ $BASE_TYPE"
++  echo "#define _X_RCS_ID_ $H_RCS_ID"
++  echo "#define _X_PUSH_ $PUSH"
++  echo "#define _X_DELETE_ $DELETE"
++  echo "#define _X_DELETE_IF_ $DELETE_IF"
++  echo "#define $FIRST(x) ((x)->first)"
++  echo "#define $REST(x)  ((x)->rest)"
++  echo "#define _X_LIST_LOCAL_BASE_TYPE_ ${PREFIX}_LIST_LOCAL_BASE_TYPE_"
++  echo "#include \"x_list.h\""
++  echo "#undef _X_LIST_TYPE_"
++  echo "#undef _X_LIST_TAG_"
++  echo "#undef _X_BASE_TYPE_"
++  echo "#undef _X_RCS_ID_"
++  echo "#undef _X_PUSH_"
++  echo "#undef _X_DELETE_"
++  echo "#undef _X_DELETE_IF_"
++  echo "#undef _X_LIST_LOCAL_BASE_TYPE_"
++  echo "#endif"
++} > "$H_FILE"
++{
++  echo "/* Constructed by gen_x_list $rev"
++  echo " */"
++  for INCLUDE in "$@"; do echo "#include \"$INCLUDE\""; done
++  echo "#define _X_LIST_TYPE_ $TYPE"
++  echo "#define _X_BASE_TYPE_ $BASE_TYPE"
++  echo "#define _X_RCS_ID_ $H_RCS_ID"
++  echo "#define _X_PUSH_ $PUSH"
++  echo "#define _X_DELETE_ $DELETE"
++  echo "#define _X_DELETE_IF_ $DELETE_IF"
++  echo "#define _X_LIST_LOCAL_BASE_TYPE_ ${PREFIX}_LIST_LOCAL_BASE_TYPE_"
++  echo "#include \"x_list.c\""
++} > "$C_FILE"
+diff --git a/open64/osprey1.0/driver/Makefile.gbase b/open64/osprey1.0/driver/Makefile.gbase
+index f1f9cd5..0f3946e 100644
+--- a/open64/osprey1.0/driver/Makefile.gbase
++++ b/open64/osprey1.0/driver/Makefile.gbase
+@@ -158,7 +158,7 @@ CFILES=	\
+ 
+ OPTIONS_SRC = \
+ 	OPTIONS \
+-	sort_options.csh \
++	sort_options.csh sort_options.linux.sh \
+ 	sort_options.awk
+ 
+ SRC_OBJECTS = $(SRC_CFILES:.c=.o)
+@@ -228,7 +228,7 @@ else
+ ifeq ($(BUILD_OS), AIX)
+ 	$(BUILD_BASE)/sort_options.aix.csh $(BUILD_BASE) OPTIONS $(LCDEFS) > OPTIONS.P || rm -f OPTIONS.P
+ else
+-	$(BUILD_BASE)/sort_options.linux.csh $(BUILD_BASE) OPTIONS $(LCDEFS) > OPTIONS.P || rm -f OPTIONS.P
++	sh $(BUILD_BASE)/sort_options.linux.sh $(BUILD_BASE) OPTIONS $(LCDEFS) > OPTIONS.P || rm -f OPTIONS.P
+ endif
+ endif
+ endif
+diff --git a/open64/osprey1.0/driver/sort_options.linux.sh b/open64/osprey1.0/driver/sort_options.linux.sh
+new file mode 100755
+index 0000000..d345b6b
+--- /dev/null
++++ b/open64/osprey1.0/driver/sort_options.linux.sh
+@@ -0,0 +1,16 @@
++#!/bin/sh
++# POSIX sh port of sort_options.linux.csh (UPC_berkeley_remake).
++# Usage: sort_options.linux.sh <dir> <file> [cpp defines...]
++LANG=C; export LANG
++LC_ALL=C; export LC_ALL
++dir=$1
++file=$2
++shift 2
++${CPP:-cpp} -traditional -P "$@" "$dir/$file" > tmp.options.cpp || exit 1
++awk -f "$dir/sort_options.awk" tmp.options.cpp || exit 1
++sort -r tmp.options > tmp.options.sort || exit 1
++echo "%%% OPTIONS"
++cat tmp.options.sort
++echo "%%% COMBINATIONS"
++cat tmp.options.combo
++rm -f tmp.options*
+diff --git a/open64/osprey1.0/gccfe/Makefile.gbase b/open64/osprey1.0/gccfe/Makefile.gbase
+index f6f2c35..60c127a 100644
+--- a/open64/osprey1.0/gccfe/Makefile.gbase
++++ b/open64/osprey1.0/gccfe/Makefile.gbase
+@@ -366,7 +366,7 @@ ifeq ($(BUILD_COMPILER), GNU)
+ #Most of the files are using old C++ headers, and we do not warn about them for now
+ #In the future we may want to change them to the new standard c++ headers
+ #This is applied to all makefiles in the backend
+-CXXFLAGS += -Wno-deprecated
++# UPC_berkeley_remake: -Wno-deprecated removed; the sources build cleanly without it.
+ endif
+ 
+ ifeq ($(BUILD_OS), SOLARIS) 
+diff --git a/open64/osprey1.0/gccfe/gnu/Makefile.gbase b/open64/osprey1.0/gccfe/gnu/Makefile.gbase
+index 21a736b..150e409 100644
+--- a/open64/osprey1.0/gccfe/gnu/Makefile.gbase
++++ b/open64/osprey1.0/gccfe/gnu/Makefile.gbase
+@@ -314,9 +314,10 @@ install: default
+ 
+ .PRECIOUS : $(LIBRARY)
+ 
+-ifeq ($(BUILD_OS), OSX)
+-$(LIBRARY): $(foreach obj,$(OBJECTS),$(LIBRARY)($(obj)))
+-	    ranlib $(LIBRARY)
+-else
+-$(LIBRARY): $(foreach obj,$(OBJECTS),$(LIBRARY)($(obj)))
+-endif
++# UPC_berkeley_remake: build the objects first and archive them in one step.
++# The original archive-member rules ($(LIBRARY)(obj.o)) let parallel make run
++# several "ar" processes on the same archive, which corrupts it under -jN.
++$(LIBRARY): $(OBJECTS)
++	rm -f $(LIBRARY)
++	$(AR) rc $(LIBRARY) $(OBJECTS)
++	ranlib $(LIBRARY)
+diff --git a/open64/osprey1.0/ipa/local/Makefile.gbase b/open64/osprey1.0/ipa/local/Makefile.gbase
+index 97f4663..803c489 100644
+--- a/open64/osprey1.0/ipa/local/Makefile.gbase
++++ b/open64/osprey1.0/ipa/local/Makefile.gbase
+@@ -214,7 +214,7 @@ ifeq ($(BUILD_COMPILER), GNU)
+ #Most of the files are using old C++ headers, and we do not warn about them for now
+ #In the future we may want to change them to the new standard c++ headers
+ #This is applied to all makefiles in the backend
+-CXXFLAGS += -Wno-deprecated
++# UPC_berkeley_remake: -Wno-deprecated removed; the sources build cleanly without it.
+ endif
+ 
+ LC++DEFS = $(HOSTDEFS) $(TARGDEFS)
+diff --git a/open64/osprey1.0/libcmplrs/Makefile.gbase b/open64/osprey1.0/libcmplrs/Makefile.gbase
+index 1fec7ed..20d2f55 100644
+--- a/open64/osprey1.0/libcmplrs/Makefile.gbase
++++ b/open64/osprey1.0/libcmplrs/Makefile.gbase
+@@ -91,5 +91,8 @@ include $(COMMONRULES)
+ VPATH =  $(BUILD_BASE)
+ 
+ .PRECIOUS: $(LIBRARY)
+-$(LIBRARY): $(foreach obj,$(OBJECTS),$(LIBRARY)($(obj)))
+-	    ranlib $(LIBRARY)
++# UPC_berkeley_remake: archive in one step (archive-member rules race under -jN).
++$(LIBRARY): $(OBJECTS)
++	rm -f $(LIBRARY)
++	$(AR) rc $(LIBRARY) $(OBJECTS)
++	ranlib $(LIBRARY)
+diff --git a/open64/osprey1.0/linux/make/gcommonrules b/open64/osprey1.0/linux/make/gcommonrules
+index 19997f6..28a6a05 100644
+--- a/open64/osprey1.0/linux/make/gcommonrules
++++ b/open64/osprey1.0/linux/make/gcommonrules
+@@ -117,3 +117,10 @@ make_libdeps :
+ # Local make rules
+ #
+ -include $(LOCALRULES)
++
++# UPC_berkeley_remake: allow "make -jN".  Each directory's "default" target
++# lists ordered phases (first [depends] ... $(TARGETS) last) where "first"
++# generates headers that the objects of $(TARGETS) need.  With GNU make >= 4.4
++# this keeps those phases in order while still building the objects of each
++# phase in parallel.  Older makes ignore the target list and run serially.
++.NOTPARALLEL: default

@@ -1,0 +1,11 @@
+THREADS=4 N=16
+block sizes: cyclic=1 blocked=2 contiguous=4
+i       :  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
+cyclic  :  0  1  2  3  0  1  2  3  0  1  2  3  0  1  2  3
+blocked :  0  0  1  1  2  2  3  3  0  0  1  1  2  2  3  3
+contig  :  0  0  0  0  1  1  1  1  2  2  2  2  3  3  3  3
+affinity check passed
+thread 0 owns 4 elements of blocked[]
+thread 3 owns 4 elements of blocked[]
+thread 1 owns 4 elements of blocked[]
+thread 2 owns 4 elements of blocked[]
